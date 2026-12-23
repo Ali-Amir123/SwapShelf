@@ -7,13 +7,21 @@ SwapShelf is a community-driven book exchange platform that connects readers and
 Initial Features
 
 Secure user registration and authentication.
+
 Password hashing for secure storage.
+
 Book listing and browsing.
+
 Book exchange requests.
+
 Safe public meetup recommendations.
+
 Book value comparison for fair exchanges.
+
 Separate categorization of original and photocopied books.
+
 Project Status
+
 Currently in the planning and initial development phase.
 
 Objective
