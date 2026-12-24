@@ -1,32 +1,40 @@
-import { DarkTheme, DefaultTheme, ThemeProvider, Stack } from 'expo-router';
-import { useColorScheme } from 'react-native';
+
+import { Stack } from 'expo-router';
 
 import { AuthProvider, useAuth } from '@/context/auth-context';
+import { ThemeProvider, useAppTheme } from '@/context/theme-context';
 
 function RootNavigator() {
-  const colorScheme = useColorScheme();
   const { isLoggedIn } = useAuth();
+  const { colors } = useAppTheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={!isLoggedIn}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="signup" />
-        </Stack.Protected>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: {
+          backgroundColor: colors.background,
+        },
+      }}
+    >
+      <Stack.Protected guard={!isLoggedIn}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="signup" />
+      </Stack.Protected>
 
-        <Stack.Protected guard={isLoggedIn}>
-          <Stack.Screen name="(tabs)" />
-        </Stack.Protected>
-      </Stack>
-    </ThemeProvider>
+      <Stack.Protected guard={isLoggedIn}>
+        <Stack.Screen name="tabs" />
+      </Stack.Protected>
+    </Stack>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <RootNavigator />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

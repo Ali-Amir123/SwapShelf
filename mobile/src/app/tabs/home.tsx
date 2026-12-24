@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import {
   Pressable,
@@ -9,123 +10,144 @@ import {
   useColorScheme,
 } from 'react-native';
 import { router } from 'expo-router';
-
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppTheme } from '@/context/theme-context';
 import { Colors } from '@/constants/theme';
 import { sampleBooks, categories } from '@/constants/books';
 import { BookCard } from '@/components/book-card';
 
 export default function HomeScreen() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const { colors } = useAppTheme();
   const [search, setSearch] = useState('');
 
+  const openExplore = (category?: string) => {
+    router.push({
+      pathname: '/tabs/explore',
+      params: {
+        ...(search.trim() ? { search: search.trim() } : {}),
+        ...(category ? { category } : {}),
+      },
+    });
+  };
+
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={styles.container}
-      showsVerticalScrollIndicator={false}
+    <SafeAreaView
+      edges={['top']}
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
     >
-      <View style={styles.header}>
-        <View>
-          <Text style={[styles.brand, { color: colors.accent }]}>SwapShelf</Text>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.header}>
+          <Text style={[styles.brand, { color: colors.accent }]}>
+            SwapShelf
+          </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Find your next favourite book.
           </Text>
         </View>
-      </View>
 
-      <View style={styles.searchRow}>
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search books or authors"
-          placeholderTextColor={colors.textSecondary}
-          style={[
-            styles.searchInput,
-            {
-              color: colors.text,
-              backgroundColor: colors.input,
-              borderColor: colors.border,
-            },
-          ]}
-          onSubmitEditing={() => router.push('/explore')}
-          returnKeyType="search"
-        />
-        <Pressable
-          onPress={() => router.push('/explore')}
-          style={[styles.searchButton, { backgroundColor: colors.accent }]}
-        >
-          <Text style={styles.searchButtonText}>Search</Text>
-        </Pressable>
-      </View>
+        <View style={styles.searchRow}>
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search books or authors"
+            placeholderTextColor={colors.textSecondary}
+            style={[
+              styles.searchInput,
+              {
+                color: colors.text,
+                backgroundColor: colors.input,
+                borderColor: colors.border,
+              },
+            ]}
+            onSubmitEditing={() => openExplore()}
+            returnKeyType="search"
+          />
 
-      <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Browse categories
-        </Text>
-
-        <View style={styles.categoryList}>
-          {categories.filter((item) => item !== 'All').map((category) => (
-            <Pressable
-              key={category}
-              onPress={() => router.push('/explore')}
-              style={[
-                styles.categoryButton,
-                {
-                  backgroundColor: colors.backgroundElement,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              <Text style={{ color: colors.text, fontWeight: '500' }}>
-                {category}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Recently listed
-          </Text>
-          <Pressable onPress={() => router.push('/explore')}>
-            <Text style={{ color: colors.accent, fontWeight: '600' }}>
-              View all
-            </Text>
+          <Pressable
+            onPress={() => openExplore()}
+            style={[styles.searchButton, { backgroundColor: colors.accent }]}
+          >
+            <Text style={styles.searchButtonText}>Search</Text>
           </Pressable>
         </View>
 
-        {sampleBooks.slice(0, 4).map((book) => (
-          <BookCard key={book.id} book={book} />
-        ))}
-      </View>
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Browse categories
+          </Text>
 
-      <View
-        style={[
-          styles.note,
-          {
-            backgroundColor: colors.backgroundElement,
-            borderColor: colors.border,
-          },
-        ]}
-      >
-        <Text style={[styles.noteTitle, { color: colors.text }]}>
-          Have books you no longer read?
-        </Text>
-        <Text style={[styles.noteText, { color: colors.textSecondary }]}>
-          List them on SwapShelf and find someone interested in exchanging.
-        </Text>
-      </View>
-    </ScrollView>
+          <View style={styles.categoryList}>
+            {categories.filter((item) => item !== 'All').map((category) => (
+              <Pressable
+                key={category}
+                onPress={() => openExplore(category)}
+                style={[
+                  styles.categoryButton,
+                  {
+                    backgroundColor: colors.backgroundElement,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <Text style={{ color: colors.text, fontWeight: '500' }}>
+                  {category}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Recently listed
+            </Text>
+
+            <Pressable onPress={() => openExplore()}>
+              <Text style={{ color: colors.accent, fontWeight: '600' }}>
+                View all
+              </Text>
+            </Pressable>
+          </View>
+
+          {sampleBooks.slice(0, 4).map((book) => (
+            <BookCard key={book.id} book={book} />
+          ))}
+        </View>
+
+        <View
+          style={[
+            styles.note,
+            {
+              backgroundColor: colors.backgroundElement,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          <Text style={[styles.noteTitle, { color: colors.text }]}>
+            Have books you no longer read?
+          </Text>
+          <Text style={[styles.noteText, { color: colors.textSecondary }]}>
+            List them on SwapShelf and find someone interested in exchanging.
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
-    padding: 20,
-    paddingTop: 24,
+    paddingHorizontal: 20,
+    paddingTop: 12,
     paddingBottom: 30,
   },
   header: {
