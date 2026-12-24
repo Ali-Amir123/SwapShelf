@@ -2,7 +2,20 @@
 import '@/global.css';
 import { Platform } from 'react-native';
 
-export const Colors = {
+type ThemeColors = {
+  text: string;
+  background: string;
+  backgroundElement: string;
+  backgroundSelected: string;
+  textSecondary: string;
+  accent: string;
+  accentSoft: string;
+  border: string;
+  card: string;
+  input: string;
+};
+
+export const Colors: Record<'light' | 'dark', ThemeColors> = {
   light: {
     text: '#35271F',
     background: '#FAF7F0',
@@ -27,11 +40,9 @@ export const Colors = {
     card: '#2B231D',
     input: '#342A23',
   },
-} as const;
+};
 
-export type ThemeColor = keyof typeof Colors.light &
-  keyof typeof Colors.dark;
-
+export type ThemeColor = keyof ThemeColors;
 export const Fonts = Platform.select({
   ios: {
     sans: 'system-ui',
