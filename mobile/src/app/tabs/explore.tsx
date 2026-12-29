@@ -1,18 +1,17 @@
-
 import { useMemo, useState } from 'react';
 import {
   FlatList,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 
 import { categories, sampleBooks } from '@/constants/books';
-import { BookCard } from '@/components/book-card';
+import BookCard from '@/components/book-card';
 import { useAppTheme } from '@/context/theme-context';
 
 export default function ExploreScreen() {
@@ -40,8 +39,10 @@ export default function ExploreScreen() {
 
   return (
     <SafeAreaView
+      edges={['top', 'left', 'right']}
       style={[styles.container, { backgroundColor: colors.background }]}
     >
+      {/* Header */}
       <View style={styles.header}>
         <View style={styles.brandRow}>
           <View style={[styles.logo, { backgroundColor: colors.text }]}>
@@ -52,10 +53,12 @@ export default function ExploreScreen() {
             SwapShelf
           </Text>
 
-          <Pressable style={[styles.notification, {
-            backgroundColor: colors.card,
-            borderColor: colors.border,
-          }]}>
+          <Pressable
+            style={[
+              styles.notification,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
             <Ionicons
               name="notifications-outline"
               size={21}
@@ -65,10 +68,13 @@ export default function ExploreScreen() {
         </View>
       </View>
 
-      <View style={[
-        styles.searchBox,
-        { backgroundColor: colors.card, borderColor: colors.border },
-      ]}>
+      {/* Search */}
+      <View
+        style={[
+          styles.searchBox,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
+      >
         <Ionicons name="search" size={19} color={colors.textSecondary} />
 
         <TextInput
@@ -81,13 +87,10 @@ export default function ExploreScreen() {
           returnKeyType="search"
         />
 
-        <Ionicons
-          name="options-outline"
-          size={20}
-          color={colors.accent}
-        />
+        <Ionicons name="options-outline" size={20} color={colors.accent} />
       </View>
 
+      {/* Genre Filters */}
       <FlatList
         horizontal
         data={categories}
@@ -104,20 +107,18 @@ export default function ExploreScreen() {
               style={[
                 styles.category,
                 {
-                  backgroundColor: selected
-                    ? colors.text
-                    : colors.card,
-                  borderColor: selected
-                    ? colors.text
-                    : colors.border,
+                  backgroundColor: selected ? colors.text : colors.card,
+                  borderColor: selected ? colors.text : colors.border,
                 },
               ]}
             >
-              <Text style={{
-                color: selected ? colors.background : colors.text,
-                fontWeight: '600',
-                fontSize: 12,
-              }}>
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.categoryText,
+                  { color: selected ? colors.background : colors.text },
+                ]}
+              >
                 {item === 'All' ? 'All Books' : item}
               </Text>
             </Pressable>
@@ -125,6 +126,7 @@ export default function ExploreScreen() {
         }}
       />
 
+      {/* Results Heading */}
       <View style={styles.resultsHeader}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
           Value-Matched Near You
@@ -135,18 +137,18 @@ export default function ExploreScreen() {
         </Text>
       </View>
 
+      {/* Book Grid */}
       <FlatList
         key="two-columns"
         data={filteredBooks}
         numColumns={2}
-        keyExtractor={(item) => item.id}
+        style={styles.bookList}
+        keyExtractor={(item) => String(item.id)}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.bookGrid}
         columnWrapperStyle={styles.column}
-        renderItem={({ item }) => (
-          <BookCard book={item} />
-        )}
+        renderItem={({ item }) => <BookCard book={item} />}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Ionicons
@@ -154,9 +156,11 @@ export default function ExploreScreen() {
               size={42}
               color={colors.textSecondary}
             />
+
             <Text style={[styles.emptyTitle, { color: colors.text }]}>
               No books found
             </Text>
+
             <Text style={{ color: colors.textSecondary }}>
               Try another search or category.
             </Text>
@@ -180,44 +184,39 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingTop: 5,
-  },
+  container: { flex: 1 },
+
   header: {
     paddingHorizontal: 15,
-    paddingVertical: 9,
+    paddingTop: 16,
+    paddingBottom: 12,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-  },
+
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+
   logo: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brand: {
-    fontSize: 21,
-    fontWeight: '800',
-    flex: 1,
-  },
+
+  brand: { fontSize: 21, fontWeight: '800', flex: 1 },
+
   notification: {
-    width: 37,
-    height: 37,
+    width: 38,
+    height: 38,
     borderWidth: 1,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
+
   searchBox: {
-    height: 43,
+    height: 45,
     marginHorizontal: 15,
-    marginTop: 5,
-    marginBottom: 11,
+    marginBottom: 10,
     borderWidth: 1,
     borderRadius: 11,
     paddingHorizontal: 12,
@@ -225,57 +224,55 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 9,
   },
-  searchInput: {
-    flex: 1,
-    fontSize: 13,
-  },
+
+  searchInput: { flex: 1, fontSize: 13 },
+
   categoryScroll: {
-    maxHeight: 43,
+    height: 52,
     flexGrow: 0,
+    flexShrink: 0,
   },
+
   categoryContent: {
     paddingHorizontal: 15,
-    gap: 7,
+    gap: 8,
     alignItems: 'center',
   },
+
   category: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    height: 40,
+    paddingHorizontal: 16,
     borderRadius: 20,
     borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+
+  categoryText: { fontSize: 13, lineHeight: 18, fontWeight: '600' },
+
   resultsHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 15,
-    marginTop: 17,
+    marginTop: 10,
     marginBottom: 11,
   },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  count: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  bookGrid: {
-    paddingHorizontal: 15,
-    paddingBottom: 20,
-  },
-  column: {
-    gap: 10,
-  },
-  empty: {
-    alignItems: 'center',
-    marginTop: 60,
-    gap: 10,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-  },
+
+  sectionTitle: { fontSize: 15, fontWeight: '800' },
+
+  count: { fontSize: 11, fontWeight: '600' },
+
+  bookList: { flex: 1 },
+
+  bookGrid: { paddingHorizontal: 15, paddingBottom: 20 },
+
+  column: { gap: 10 },
+
+  empty: { alignItems: 'center', marginTop: 60, gap: 10 },
+
+  emptyTitle: { fontSize: 18, fontWeight: '700' },
+
   clearButton: {
     paddingHorizontal: 18,
     paddingVertical: 11,
