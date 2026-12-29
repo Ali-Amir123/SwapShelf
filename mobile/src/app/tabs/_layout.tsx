@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 
 import { useAppTheme } from '@/context/theme-context';
+
 export default function TabLayout() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -12,17 +13,17 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.textSecondary,
 
         tabBarStyle: {
-          backgroundColor: colors.background,
+          backgroundColor: colors.card,
           borderTopColor: colors.border,
           borderTopWidth: 1,
           height: 58 + insets.bottom,
-          paddingTop: 7,
-          paddingBottom: Math.max(insets.bottom, 7),
-          elevation: 8,
+          paddingTop: 6,
+          paddingBottom: Math.max(insets.bottom, 6),
+          elevation: 5,
         },
 
         tabBarLabelStyle: {
@@ -32,13 +33,13 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen
-        name="home"
+        name="explore"
         options={{
-          title: 'Home',
+          title: 'Explore',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'home' : 'home-outline'}
-              size={23}
+              name={focused ? 'compass' : 'compass-outline'}
+              size={21}
               color={color}
             />
           ),
@@ -46,13 +47,13 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="explore"
+        name="home"
         options={{
-          title: 'Explore',
+          title: 'My Shelf',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'search' : 'search-outline'}
-              size={23}
+              name={focused ? 'library' : 'library-outline'}
+              size={21}
               color={color}
             />
           ),
@@ -62,11 +63,11 @@ export default function TabLayout() {
       <Tabs.Screen
         name="notifications"
         options={{
-          title: 'Notifications',
+          title: 'Chat',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'notifications' : 'notifications-outline'}
-              size={23}
+              name={focused ? 'chatbubble' : 'chatbubble-outline'}
+              size={21}
               color={color}
             />
           ),
@@ -80,10 +81,17 @@ export default function TabLayout() {
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'person' : 'person-outline'}
-              size={23}
+              size={21}
               color={color}
             />
           ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="book/[id]"
+        options={{
+          href: null,
         }}
       />
     </Tabs>

@@ -16,18 +16,20 @@ type ThemeColors = {
 };
 
 export const Colors: Record<'light' | 'dark', ThemeColors> = {
-  light: {
-    text: '#35271F',
-    background: '#FAF7F0',
-    backgroundElement: '#F0E8DC',
-    backgroundSelected: '#E5D7C6',
-    textSecondary: '#827366',
-    accent: '#8B5E3C',
-    accentSoft: '#EFE0D0',
-    border: '#E6DBCE',
-    card: '#FFFFFF',
-    input: '#F2ECE3',
-  },
+  
+light: {
+  text: '#4B3317',
+  background: '#FAEFE5',
+  backgroundElement: '#FFEEDC',
+  backgroundSelected: '#F1E0CD',
+  textSecondary: '#827565',
+  accent: '#FDBF68',
+  accentSoft: '#FFE3B5',
+  border: '#D4C4B2',
+  card: '#FFFFFF',
+  input: '#FFFFFF',
+},
+
   dark: {
     text: '#F5EDE3',
     background: '#211B17',

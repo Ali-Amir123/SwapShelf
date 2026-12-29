@@ -1,227 +1,767 @@
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
-import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+
+import { sampleBooks } from '@/constants/books';
 import { useAppTheme } from '@/context/theme-context';
-import { Colors } from '@/constants/theme';
-import { sampleBooks, categories } from '@/constants/books';
-import { BookCard } from '@/components/book-card';
+
+type ShelfFilter = 'All' | 'Available' | 'In Swap';
 
 export default function HomeScreen() {
   const { colors } = useAppTheme();
-  const [search, setSearch] = useState('');
 
-  const openExplore = (category?: string) => {
-    router.push({
-      pathname: '/tabs/explore',
-      params: {
-        ...(search.trim() ? { search: search.trim() } : {}),
-        ...(category ? { category } : {}),
-      },
-    });
+  const [filter, setFilter] = useState<ShelfFilter>('All');
+
+  // Temporary user books until backend integration
+  const myBooks = sampleBooks.slice(1, 4);
+
+  const inSwapIds = ['4'];
+
+  const filteredBooks = useMemo(() => {
+    if (filter === 'Available') {
+      return myBooks.filter(
+        (book) => !inSwapIds.includes(book.id)
+      );
+    }
+
+    if (filter === 'In Swap') {
+      return myBooks.filter(
+        (book) => inSwapIds.includes(book.id)
+      );
+    }
+
+    return myBooks;
+  }, [filter]);
+
+  const availableCount = myBooks.filter(
+    (book) => !inSwapIds.includes(book.id)
+  ).length;
+
+  const inSwapCount = myBooks.length - availableCount;
+
+  const handleAddBook = () => {
+    Alert.alert(
+      'Add a Book',
+      'The Add Book screen will be implemented next.'
+    );
   };
 
   return (
     <SafeAreaView
+      style={[
+        styles.container,
+        { backgroundColor: colors.background },
+      ]}
       edges={['top']}
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
     >
       <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
       >
-        <View style={styles.header}>
-          <Text style={[styles.brand, { color: colors.accent }]}>
+        {/* Header */}
+        <View style={styles.brandRow}>
+          <View
+            style={[
+              styles.logo,
+              { backgroundColor: colors.text },
+            ]}
+          >
+            <Ionicons
+              name="book"
+              size={19}
+              color={colors.background}
+            />
+          </View>
+
+          <Text style={[styles.brand, { color: colors.text }]}>
             SwapShelf
           </Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Find your next favourite book.
-          </Text>
-        </View>
 
-        <View style={styles.searchRow}>
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search books or authors"
-            placeholderTextColor={colors.textSecondary}
+          <Pressable
+            onPress={() => router.push('/tabs/notifications')}
             style={[
-              styles.searchInput,
+              styles.notification,
               {
-                color: colors.text,
-                backgroundColor: colors.input,
+                backgroundColor: colors.card,
                 borderColor: colors.border,
               },
             ]}
-            onSubmitEditing={() => openExplore()}
-            returnKeyType="search"
-          />
-
-          <Pressable
-            onPress={() => openExplore()}
-            style={[styles.searchButton, { backgroundColor: colors.accent }]}
           >
-            <Text style={styles.searchButtonText}>Search</Text>
+            <Ionicons
+              name="notifications-outline"
+              size={21}
+              color={colors.text}
+            />
           </Pressable>
         </View>
 
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Browse categories
-          </Text>
-
-          <View style={styles.categoryList}>
-            {categories.filter((item) => item !== 'All').map((category) => (
-              <Pressable
-                key={category}
-                onPress={() => openExplore(category)}
-                style={[
-                  styles.categoryButton,
-                  {
-                    backgroundColor: colors.backgroundElement,
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                <Text style={{ color: colors.text, fontWeight: '500' }}>
-                  {category}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Recently listed
-            </Text>
-
-            <Pressable onPress={() => openExplore()}>
-              <Text style={{ color: colors.accent, fontWeight: '600' }}>
-                View all
-              </Text>
-            </Pressable>
-          </View>
-
-          {sampleBooks.slice(0, 4).map((book) => (
-            <BookCard key={book.id} book={book} />
-          ))}
-        </View>
-
+        {/* Profile Card */}
         <View
           style={[
-            styles.note,
+            styles.profileCard,
             {
-              backgroundColor: colors.backgroundElement,
+              backgroundColor: colors.card,
               borderColor: colors.border,
             },
           ]}
         >
-          <Text style={[styles.noteTitle, { color: colors.text }]}>
-            Have books you no longer read?
+          <View style={styles.profileHeader}>
+            <View
+              style={[
+                styles.avatar,
+                { backgroundColor: colors.accentSoft },
+              ]}
+            >
+              <Ionicons
+                name="person"
+                size={27}
+                color={colors.accent}
+              />
+            </View>
+
+            <View style={styles.profileInfo}>
+              <Text style={[styles.name, { color: colors.text }]}>
+                Alex Rivera
+              </Text>
+
+              <Text
+                style={[
+                  styles.handle,
+                  { color: colors.textSecondary },
+                ]}
+              >
+                @alex.reads · Karachi
+              </Text>
+            </View>
+
+            <Pressable
+              onPress={() => router.push('/tabs/profile')}
+              style={styles.editButton}
+            >
+              <Ionicons
+                name="create-outline"
+                size={22}
+                color={colors.accent}
+              />
+            </Pressable>
+          </View>
+
+          <Text
+            style={[
+              styles.bio,
+              { color: colors.textSecondary },
+            ]}
+          >
+            Literary fiction, sci-fi, and design classics.
+            Happy to meet halfway at local cafes on
+            weekday evenings.
           </Text>
-          <Text style={[styles.noteText, { color: colors.textSecondary }]}>
-            List them on SwapShelf and find someone interested in exchanging.
-          </Text>
+
+          {/* Statistics */}
+          <View
+            style={[
+              styles.stats,
+              { borderTopColor: colors.border },
+            ]}
+          >
+            <Stat
+              number="12"
+              label="Swaps Done"
+              color={colors.text}
+            />
+
+            <Stat
+              number="4.9"
+              label="Rating"
+              color={colors.text}
+            />
+
+            <Stat
+              number={String(myBooks.length)}
+              label="On Shelf"
+              color={colors.text}
+            />
+          </View>
         </View>
+
+        {/* Shelf Heading */}
+        <View style={styles.shelfHeader}>
+          <View>
+            <Text
+              style={[
+                styles.shelfTitle,
+                { color: colors.text },
+              ]}
+            >
+              My Books Shelf
+            </Text>
+
+            <Text
+              style={[
+                styles.shelfSubtitle,
+                { color: colors.textSecondary },
+              ]}
+            >
+              Manage your listed books
+            </Text>
+          </View>
+
+          <Pressable
+            onPress={handleAddBook}
+            style={[
+              styles.addButton,
+              { backgroundColor: colors.text },
+            ]}
+          >
+            <Ionicons
+              name="add"
+              size={18}
+              color={colors.background}
+            />
+
+            <Text
+              style={[
+                styles.addText,
+                { color: colors.background },
+              ]}
+            >
+              Add Book
+            </Text>
+          </Pressable>
+        </View>
+
+        {/* Filters */}
+        <View style={styles.filters}>
+          {(
+            ['All', 'Available', 'In Swap'] as ShelfFilter[]
+          ).map((item) => {
+            const selected = filter === item;
+
+            const count =
+              item === 'All'
+                ? myBooks.length
+                : item === 'Available'
+                  ? availableCount
+                  : inSwapCount;
+
+            return (
+              <Pressable
+                key={item}
+                onPress={() => setFilter(item)}
+                style={[
+                  styles.filterButton,
+                  {
+                    backgroundColor: selected
+                      ? colors.text
+                      : colors.card,
+                    borderColor: selected
+                      ? colors.text
+                      : colors.border,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: selected
+                      ? colors.background
+                      : colors.text,
+                    fontSize: 12,
+                    fontWeight: '600',
+                  }}
+                >
+                  {item} ({count})
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Book List */}
+        <View style={styles.bookList}>
+          {filteredBooks.map((book) => {
+            const isInSwap = inSwapIds.includes(book.id);
+
+            return (
+              <Pressable
+                key={book.id}
+                onPress={() =>
+                  router.push({
+                    pathname: '/tabs/book/[id]' as any,
+                    params: { id: book.id },
+                    })
+                  }
+                style={({ pressed }) => [
+                  styles.bookRow,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: colors.border,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                {/* Book Cover */}
+                <View
+                  style={[
+                    styles.cover,
+                    { backgroundColor: book.coverColor },
+                  ]}
+                >
+                  <Text
+                    style={styles.coverText}
+                    numberOfLines={4}
+                  >
+                    {book.title}
+                  </Text>
+
+                  <Text style={styles.coverSubtitle}>
+                    {book.coverText}
+                  </Text>
+                </View>
+
+                {/* Book Details */}
+                <View style={styles.bookInfo}>
+                  <View style={styles.badges}>
+                    <View style={styles.originalBadge}>
+                      <Text style={styles.badgeText}>
+                        {book.copyType}
+                      </Text>
+                    </View>
+
+                    <View
+                      style={[
+                        styles.conditionBadge,
+                        { backgroundColor: colors.accentSoft },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.conditionText,
+                          { color: colors.accent },
+                        ]}
+                      >
+                        {book.condition}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text
+                    style={[
+                      styles.bookTitle,
+                      { color: colors.text },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {book.title}
+                  </Text>
+
+                  <Text
+                    style={[
+                      styles.author,
+                      { color: colors.textSecondary },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {book.author}
+                  </Text>
+
+                  <Text
+                    style={[
+                      styles.category,
+                      { color: colors.textSecondary },
+                    ]}
+                  >
+                    {book.category}
+                  </Text>
+                </View>
+
+                {/* Price and Status */}
+                <View style={styles.bookRight}>
+                  <Text
+                    style={[
+                      styles.price,
+                      { color: colors.text },
+                    ]}
+                  >
+                    PKR{' '}
+                    {book.estimatedValue.toLocaleString('en-PK')}
+                  </Text>
+
+                  <View
+                    style={[
+                      styles.statusBadge,
+                      {
+                        backgroundColor: isInSwap
+                          ? colors.accentSoft
+                          : colors.backgroundElement,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.status,
+                        { color: colors.accent },
+                      ]}
+                    >
+                      {isInSwap ? 'In Swap' : 'Available'}
+                    </Text>
+                  </View>
+
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={colors.textSecondary}
+                  />
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Empty State */}
+        {filteredBooks.length === 0 && (
+          <View style={styles.empty}>
+            <Ionicons
+              name="library-outline"
+              size={42}
+              color={colors.textSecondary}
+            />
+
+            <Text
+              style={[
+                styles.emptyTitle,
+                { color: colors.text },
+              ]}
+            >
+              No books found
+            </Text>
+
+            <Text
+              style={[
+                styles.emptyText,
+                { color: colors.textSecondary },
+              ]}
+            >
+              There are no books in this category yet.
+            </Text>
+          </View>
+        )}
+
+        <View style={{ height: 20 }} />
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+// Statistics Component
+function Stat({
+  number,
+  label,
+  color,
+}: {
+  number: string;
+  label: string;
+  color: string;
+}) {
+  return (
+    <View style={styles.stat}>
+      <Text style={[styles.statNumber, { color }]}>
+        {number}
+      </Text>
+
+      <Text style={styles.statLabel}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+// Styles
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
   container: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 30,
-  },
-  header: {
-    marginBottom: 24,
-  },
-  brand: {
-    fontSize: 25,
-    fontWeight: '700',
-    letterSpacing: 0.3,
-  },
-  subtitle: {
-    fontSize: 14,
-    marginTop: 5,
-  },
-  searchRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 28,
-  },
-  searchInput: {
     flex: 1,
-    height: 48,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 13,
-    fontSize: 14,
   },
-  searchButton: {
-    height: 48,
-    paddingHorizontal: 16,
-    borderRadius: 8,
+
+  content: {
+    padding: 15,
+    paddingTop: 30,
+    paddingBottom: 25,
+  },
+
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    marginBottom: 17,
+  },
+
+  logo: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
     justifyContent: 'center',
+  },
+
+  brand: {
+    flex: 1,
+    fontSize: 21,
+    fontWeight: '800',
+  },
+
+  notification: {
+    width: 38,
+    height: 38,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  profileCard: {
+    borderRadius: 15,
+    borderWidth: 1,
+    padding: 15,
+  },
+
+  profileHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+  },
+
+  avatar: {
+    width: 53,
+    height: 53,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  profileInfo: {
+    flex: 1,
+  },
+
+  name: {
+    fontSize: 19,
+    fontWeight: '800',
+  },
+
+  handle: {
+    fontSize: 12,
+    marginTop: 4,
+  },
+
+  editButton: {
+    padding: 5,
+  },
+
+  bio: {
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 14,
+  },
+
+  stats: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    marginTop: 15,
+    paddingTop: 13,
+  },
+
+  stat: {
+    flex: 1,
     alignItems: 'center',
   },
-  searchButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+
+  statNumber: {
+    fontSize: 18,
+    fontWeight: '800',
   },
-  section: {
-    marginBottom: 27,
+
+  statLabel: {
+    color: '#827366',
+    fontSize: 11,
+    marginTop: 4,
   },
-  sectionTitle: {
-    fontSize: 19,
-    fontWeight: '700',
-    marginBottom: 14,
-  },
-  categoryList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 9,
-  },
-  categoryButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 7,
-    borderWidth: 1,
-  },
-  sectionHeader: {
+
+  shelfHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginTop: 26,
+    marginBottom: 15,
   },
-  note: {
-    padding: 17,
-    borderRadius: 9,
-    borderWidth: 1,
+
+  shelfTitle: {
+    fontSize: 20,
+    fontWeight: '800',
   },
-  noteTitle: {
-    fontSize: 16,
+
+  shelfSubtitle: {
+    fontSize: 11,
+    marginTop: 4,
+  },
+
+  addButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 20,
+    gap: 4,
+  },
+
+  addText: {
+    fontSize: 12,
     fontWeight: '700',
-    marginBottom: 6,
   },
-  noteText: {
+
+  filters: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 14,
+  },
+
+  filterButton: {
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderRadius: 20,
+  },
+
+  bookList: {
+    gap: 10,
+  },
+
+  bookRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 13,
+    padding: 10,
+    gap: 10,
+  },
+
+  cover: {
+    width: 65,
+    height: 94,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 5,
+  },
+
+  coverText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+
+  coverSubtitle: {
+    color: '#FFFFFF',
+    fontSize: 7,
+    marginTop: 6,
+    textAlign: 'center',
+  },
+
+  bookInfo: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+
+  badges: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 5,
+    marginBottom: 7,
+  },
+
+  originalBadge: {
+    backgroundColor: '#70727C',
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+
+  badgeText: {
+    color: '#FFFFFF',
+    fontSize: 9,
+    fontWeight: '700',
+  },
+
+  conditionBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+
+  conditionText: {
+    fontSize: 9,
+    fontWeight: '700',
+  },
+
+  bookTitle: {
     fontSize: 13,
-    lineHeight: 20,
+    fontWeight: '800',
+    lineHeight: 18,
+  },
+
+  author: {
+    fontSize: 10,
+    marginTop: 5,
+  },
+
+  category: {
+    fontSize: 10,
+    marginTop: 4,
+  },
+
+  bookRight: {
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    alignSelf: 'stretch',
+    paddingVertical: 4,
+  },
+
+  price: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+
+  statusBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+
+  status: {
+    fontSize: 9,
+    fontWeight: '700',
+  },
+
+  empty: {
+    alignItems: 'center',
+    marginTop: 55,
+    gap: 10,
+  },
+
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+  },
+
+  emptyText: {
+    fontSize: 12,
   },
 });

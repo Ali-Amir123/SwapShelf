@@ -1,4 +1,4 @@
-import { useAppTheme } from '@/context/theme-context';
+
 import { useMemo, useState } from 'react';
 import {
   FlatList,
@@ -8,35 +8,27 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 
-import { Colors } from '@/constants/theme';
 import { categories, sampleBooks } from '@/constants/books';
 import { BookCard } from '@/components/book-card';
+import { useAppTheme } from '@/context/theme-context';
 
 export default function ExploreScreen() {
   const { colors } = useAppTheme();
 
-  const params = useLocalSearchParams<{
-    search?: string;
-    category?: string;
-  }>();
-
-  const [search, setSearch] = useState(params.search ?? '');
-  const [selectedCategory, setSelectedCategory] = useState(
-    params.category ?? 'All'
-  );
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
   const filteredBooks = useMemo(() => {
     return sampleBooks.filter((book) => {
-      const searchText = search.trim().toLowerCase();
+      const query = search.trim().toLowerCase();
 
       const matchesSearch =
-        book.title.toLowerCase().includes(searchText) ||
-        book.author.toLowerCase().includes(searchText) ||
-        book.category.toLowerCase().includes(searchText);
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query) ||
+        book.category.toLowerCase().includes(query);
 
       const matchesCategory =
         selectedCategory === 'All' ||
@@ -51,102 +43,122 @@ export default function ExploreScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
     >
       <View style={styles.header}>
-        <Text style={[styles.heading, { color: colors.text }]}>
-          Explore Books
-        </Text>
+        <View style={styles.brandRow}>
+          <View style={[styles.logo, { backgroundColor: colors.text }]}>
+            <Ionicons name="book" size={19} color={colors.background} />
+          </View>
 
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Browse books available from the community.
-        </Text>
+          <Text style={[styles.brand, { color: colors.text }]}>
+            SwapShelf
+          </Text>
+
+          <Pressable style={[styles.notification, {
+            backgroundColor: colors.card,
+            borderColor: colors.border,
+          }]}>
+            <Ionicons
+              name="notifications-outline"
+              size={21}
+              color={colors.text}
+            />
+          </Pressable>
+        </View>
       </View>
 
-      <TextInput
-        value={search}
-        onChangeText={setSearch}
-        placeholder="Search by title, author or category"
-        placeholderTextColor={colors.textSecondary}
-        autoCapitalize="none"
-        style={[
-          styles.searchInput,
-          {
-            color: colors.text,
-            backgroundColor: colors.input,
-            borderColor: colors.border,
-          },
-        ]}
-      />
+      <View style={[
+        styles.searchBox,
+        { backgroundColor: colors.card, borderColor: colors.border },
+      ]}>
+        <Ionicons name="search" size={19} color={colors.textSecondary} />
 
-      <View style={styles.categorySection}>
-        <Text style={[styles.categoryHeading, { color: colors.text }]}>
-          Categories
-        </Text>
+        <TextInput
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search title, author, or genre..."
+          placeholderTextColor={colors.textSecondary}
+          style={[styles.searchInput, { color: colors.text }]}
+          autoCapitalize="none"
+          returnKeyType="search"
+        />
 
-        <FlatList
-          horizontal
-          data={categories}
-          keyExtractor={(item) => item}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoryList}
-          renderItem={({ item }) => {
-            const selected = selectedCategory === item;
-
-            return (
-              <Pressable
-                onPress={() => setSelectedCategory(item)}
-                style={[
-                  styles.categoryButton,
-                  {
-                    backgroundColor: selected
-                      ? colors.accent
-                      : colors.backgroundElement,
-                    borderColor: selected
-                      ? colors.accent
-                      : colors.border,
-                  },
-                ]}
-              >
-                <Text
-                  style={{
-                    color: selected ? '#FFFFFF' : colors.text,
-                    fontWeight: '600',
-                    fontSize: 13,
-                  }}
-                >
-                  {item}
-                </Text>
-              </Pressable>
-            );
-          }}
+        <Ionicons
+          name="options-outline"
+          size={20}
+          color={colors.accent}
         />
       </View>
 
+      <FlatList
+        horizontal
+        data={categories}
+        keyExtractor={(item) => item}
+        showsHorizontalScrollIndicator={false}
+        style={styles.categoryScroll}
+        contentContainerStyle={styles.categoryContent}
+        renderItem={({ item }) => {
+          const selected = selectedCategory === item;
+
+          return (
+            <Pressable
+              onPress={() => setSelectedCategory(item)}
+              style={[
+                styles.category,
+                {
+                  backgroundColor: selected
+                    ? colors.text
+                    : colors.card,
+                  borderColor: selected
+                    ? colors.text
+                    : colors.border,
+                },
+              ]}
+            >
+              <Text style={{
+                color: selected ? colors.background : colors.text,
+                fontWeight: '600',
+                fontSize: 12,
+              }}>
+                {item === 'All' ? 'All Books' : item}
+              </Text>
+            </Pressable>
+          );
+        }}
+      />
+
       <View style={styles.resultsHeader}>
-        <Text style={[styles.resultsTitle, { color: colors.text }]}>
-          Available Books
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          Value-Matched Near You
         </Text>
 
-        <Text style={[styles.resultsCount, { color: colors.textSecondary }]}>
-          {filteredBooks.length} found
+        <Text style={[styles.count, { color: colors.textSecondary }]}>
+          {filteredBooks.length} books
         </Text>
       </View>
 
       <FlatList
+        key="two-columns"
         data={filteredBooks}
+        numColumns={2}
         keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.bookGrid}
+        columnWrapperStyle={styles.column}
         renderItem={({ item }) => (
           <BookCard book={item} />
         )}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.bookList}
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
+          <View style={styles.empty}>
+            <Ionicons
+              name="book-outline"
+              size={42}
+              color={colors.textSecondary}
+            />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>
               No books found
             </Text>
-
-            <Text style={[styles.emptyDescription, { color: colors.textSecondary }]}>
-              Try another title, author or category.
+            <Text style={{ color: colors.textSecondary }}>
+              Try another search or category.
             </Text>
 
             <Pressable
@@ -154,9 +166,11 @@ export default function ExploreScreen() {
                 setSearch('');
                 setSelectedCategory('All');
               }}
-              style={[styles.clearButton, { backgroundColor: colors.accent }]}
+              style={[styles.clearButton, { backgroundColor: colors.text }]}
             >
-              <Text style={styles.clearButtonText}>Clear Filters</Text>
+              <Text style={{ color: colors.background, fontWeight: '700' }}>
+                Clear Filters
+              </Text>
             </Pressable>
           </View>
         }
@@ -168,84 +182,104 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingTop: 5,
   },
   header: {
-    marginBottom: 20,
+    paddingHorizontal: 15,
+    paddingVertical: 9,
   },
-  heading: {
-    fontSize: 25,
-    fontWeight: '700',
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
   },
-  subtitle: {
-    fontSize: 14,
+  logo: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brand: {
+    fontSize: 21,
+    fontWeight: '800',
+    flex: 1,
+  },
+  notification: {
+    width: 37,
+    height: 37,
+    borderWidth: 1,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchBox: {
+    height: 43,
+    marginHorizontal: 15,
     marginTop: 5,
+    marginBottom: 11,
+    borderWidth: 1,
+    borderRadius: 11,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
   },
   searchInput: {
-    height: 48,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 13,
-    fontSize: 14,
-    marginBottom: 20,
+    flex: 1,
+    fontSize: 13,
   },
-  categorySection: {
-    marginBottom: 22,
+  categoryScroll: {
+    maxHeight: 43,
+    flexGrow: 0,
   },
-  categoryHeading: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 12,
+  categoryContent: {
+    paddingHorizontal: 15,
+    gap: 7,
+    alignItems: 'center',
   },
-  categoryList: {
-    gap: 8,
-    paddingRight: 10,
-  },
-  categoryButton: {
-    borderWidth: 1,
-    borderRadius: 7,
+  category: {
     paddingHorizontal: 14,
-    paddingVertical: 9,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
   },
   resultsHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 14,
-  },
-  resultsTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  resultsCount: {
-    fontSize: 13,
-  },
-  bookList: {
-    paddingBottom: 30,
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    marginTop: 45,
     paddingHorizontal: 15,
+    marginTop: 17,
+    marginBottom: 11,
+  },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  count: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  bookGrid: {
+    paddingHorizontal: 15,
+    paddingBottom: 20,
+  },
+  column: {
+    gap: 10,
+  },
+  empty: {
+    alignItems: 'center',
+    marginTop: 60,
+    gap: 10,
   },
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    marginBottom: 8,
-  },
-  emptyDescription: {
-    fontSize: 14,
-    textAlign: 'center',
-    marginBottom: 18,
   },
   clearButton: {
     paddingHorizontal: 18,
     paddingVertical: 11,
-    borderRadius: 8,
-  },
-  clearButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+    borderRadius: 9,
+    marginTop: 10,
   },
 });
